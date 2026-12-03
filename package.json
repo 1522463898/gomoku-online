@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/1522463898/gomoku-online.git"
+  },
   "description": "棋类联机对战平台（五子棋 / 围棋 / 中国象棋）—— PHP + MySQL 8.0 + TailwindCSS + Font Awesome",
   "scripts": {
     "build:css": "tailwindcss -c tailwind.config.js -i assets/src/input.css -o assets/tailwind.css --minify",
