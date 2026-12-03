@@ -1,0 +1,11 @@
+# 统一换行：仓库内按 LF 存储，Windows 脚本检出为 CRLF
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制资源不做换行转换
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.sqlite binary

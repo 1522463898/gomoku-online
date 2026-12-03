@@ -1,0 +1,10 @@
+node_modules/
+data/*.sqlite*
+data/*.sqlite-*
+data/.schema
+data/logs/
+tests/shots/
+tests/_migrate_test.sqlite
+.DS_Store
+Thumbs.db
+*.log

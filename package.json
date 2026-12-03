@@ -1,0 +1,17 @@
+{
+  "name": "gomoku-online",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "description": "棋类联机对战平台（五子棋 / 围棋 / 中国象棋）—— PHP + MySQL 8.0 + TailwindCSS + Font Awesome",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i assets/src/input.css -o assets/tailwind.css --minify",
+    "watch:css": "tailwindcss -c tailwind.config.js -i assets/src/input.css -o assets/tailwind.css --watch",
+    "dev": "php -S 127.0.0.1:8080 -t .",
+    "test:api": "python tests/e2e_test.py http://127.0.0.1:8080/api.php",
+    "test:ui": "node tests/browser_check.mjs http://127.0.0.1:8080/"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

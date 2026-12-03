@@ -1,0 +1,265 @@
+/* ==========================================================================
+   Tailwind 源文件 —— 五子棋 · 联机对战（白色主题）
+   构建： npm run build:css   （输出 assets/tailwind.css）
+   ========================================================================== */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================== 基础层 */
+@layer base {
+  html {
+    color-scheme: light;
+    /* 预留滚动条槽位：否则内容高度在视口附近抖动时，
+       滚动条反复出现/消失会改变视口宽度，棋盘跟着忽大忽小 */
+    scrollbar-gutter: stable;
+  }
+
+  /* Tailwind 的 display 工具类会覆盖 UA 的 [hidden]，这里强制兜底 */
+  [hidden] { display: none !important; }
+
+  body {
+    @apply bg-surface font-sans text-ink antialiased;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 { @apply font-semibold tracking-tight; }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(31, 45, 90, .16); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(31, 45, 90, .3); }
+}
+
+/* ============================================================== 组件层 */
+@layer components {
+
+  /* ---------- 卡片面板 ---------- */
+  .panel {
+    @apply rounded-[1.375rem] border border-line bg-card p-4 shadow-glass;
+  }
+
+  /* ---------- 按钮 ---------- */
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl
+           border border-line2 bg-card px-4 py-2 text-[13px] font-medium text-ink-soft
+           transition duration-150
+           hover:-translate-y-px hover:border-brand-300 hover:text-brand-600 hover:shadow-glow
+           active:translate-y-0
+           disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0
+           disabled:hover:border-line2 disabled:hover:text-ink-soft disabled:hover:shadow-none;
+  }
+  .btn-primary {
+    @apply border-transparent bg-gradient-to-br from-brand-500 to-viol-500 text-white shadow-glow
+           hover:border-transparent hover:text-white hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent shadow-none
+           hover:border-transparent hover:bg-surface2 hover:shadow-none;
+  }
+  .btn-danger {
+    @apply border-rose-200 text-rose-500 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 hover:shadow-none;
+  }
+  .btn-on {
+    @apply border-brand-300 bg-brand-50 text-brand-600 shadow-none;
+  }
+  .btn-xs { @apply gap-1.5 rounded-lg px-2.5 py-1 text-[11.5px]; }
+  .btn-sm { @apply rounded-[10px] px-3.5 py-1.5 text-[12.5px]; }
+  .btn-block { @apply mt-2 w-full; }
+  /* 由 JS 切换的选中态（显示手数 / 胜率热图） */
+  .btn.active {
+    @apply border-brand-300 bg-brand-50 text-brand-600 shadow-none;
+  }
+
+  /* ---------- 徽标 ---------- */
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface2
+           px-2.5 py-0.5 text-[11px] font-semibold text-ink-muted;
+  }
+  .pill-play { @apply border-emerald-200 bg-emerald-50 text-emerald-600; }
+  .pill-wait { @apply border-amber-200 bg-amber-50 text-amber-600; }
+  .pill-ai   { @apply border-viol-400/30 bg-viol-400/10 text-viol-500; }
+
+  /* ---------- 连接状态 ---------- */
+  .conn { @apply grid h-5 w-5 place-items-center; }
+  .conn i { @apply block h-2 w-2 rounded-full bg-emerald-500; box-shadow: 0 0 8px rgba(16,185,129,.7); }
+  .conn.wait i { @apply bg-amber-400; box-shadow: 0 0 8px rgba(251,191,36,.8); }
+  .conn.off i { @apply bg-rose-500; box-shadow: 0 0 8px rgba(244,63,94,.8); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  /* ---------- 落子提示胶囊 ---------- */
+  .turn-pill .dot { @apply block h-3 w-3 rounded-full border border-ink/25 bg-white; }
+  .turn-pill.is-white .dot { @apply border-line2 bg-white; }
+  .turn-pill.over .dot {
+    @apply border-transparent bg-gold-400;
+    box-shadow: 0 0 12px rgba(217,148,19,.85);
+  }
+
+  /* ---------- 棋子 ---------- */
+  .stone-b { background: radial-gradient(circle at 34% 30%, #6b7488, #0b1020 70%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+  .stone-w { background: radial-gradient(circle at 34% 30%, #ffffff, #cdd6e6 72%); box-shadow: inset 0 0 0 1.5px rgba(31,45,90,.28); }
+
+  /* ---------- 表单 ---------- */
+  .field-label { @apply mb-1.5 block text-[12px] font-medium text-ink-muted; }
+  .input {
+    @apply w-full rounded-xl border border-line2 bg-white px-3.5 py-2.5 text-[13.5px] text-ink
+           outline-none transition placeholder:text-ink-faint
+           focus:border-brand-400 focus:ring-[3px] focus:ring-brand-500/[.12];
+  }
+  .input-code {
+    @apply text-center font-mono text-xl font-bold uppercase tracking-[.5em];
+  }
+
+  /* ---------- 分段控件 ---------- */
+  .seg { @apply flex gap-1 rounded-[11px] bg-surface2 p-1; }
+  .seg > button {
+    @apply flex-1 cursor-pointer rounded-lg px-1 py-2 text-[12.5px] text-ink-muted transition;
+  }
+  .seg > button:hover { @apply text-ink-soft; }
+  .seg > button.on {
+    @apply bg-white font-semibold text-brand-600 shadow-[0_2px_8px_-2px_rgba(31,45,90,.25)];
+  }
+
+  /* ---------- 开关 ---------- */
+  .switch {
+    @apply relative h-[25px] w-11 shrink-0 cursor-pointer rounded-full border border-line2
+           bg-surface2 transition;
+  }
+  .switch::after {
+    content: ''; @apply absolute left-[3px] top-[2.5px] h-[18px] w-[18px] rounded-full bg-white transition;
+    box-shadow: 0 1px 3px rgba(31,45,90,.28);
+  }
+  .switch.on { @apply border-transparent bg-gradient-to-br from-brand-500 to-viol-500; }
+  .switch.on::after { transform: translateX(19px); }
+
+  /* ---------- 弹窗 ---------- */
+  .modal-mask {
+    @apply fixed inset-0 z-[90] grid place-items-center p-5;
+    background: rgba(21, 27, 46, .38);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .modal-card {
+    @apply relative w-full max-w-[430px] overflow-y-auto rounded-[1.375rem] border border-line
+           bg-white p-6 shadow-pop;
+    max-height: 88vh;
+  }
+  .modal-x {
+    @apply absolute right-3 top-3 grid h-[30px] w-[30px] cursor-pointer place-items-center rounded-lg
+           border-0 bg-transparent text-ink-faint transition hover:bg-surface2 hover:text-ink;
+  }
+
+  /* ---------- 标签页 ---------- */
+  .tabs { @apply mb-4 flex gap-1 rounded-xl bg-surface2 p-1; }
+  .tabs > button { @apply flex-1 cursor-pointer rounded-lg px-2 py-2 text-[13px] text-ink-muted transition; }
+  .tabs > button.on { @apply bg-white font-semibold text-ink shadow-[0_2px_8px_-2px_rgba(31,45,90,.25)]; }
+
+  /* ---------- 动作大卡 ---------- */
+  .action-card {
+    @apply relative flex cursor-pointer flex-col gap-1.5 overflow-hidden rounded-[1.375rem]
+           border border-line bg-card p-5 text-left shadow-glass transition duration-200
+           hover:-translate-y-1 hover:border-brand-300;
+  }
+  .action-card::before {
+    content: ''; @apply pointer-events-none absolute inset-0 opacity-0 transition duration-300;
+    background: radial-gradient(340px 170px at 50% 0%, var(--accent, #4f5fe8), transparent 72%);
+  }
+  .action-card:hover::before { @apply opacity-[.10]; }
+  .action-card > * { @apply relative; }
+
+  /* ---------- 统计卡 ---------- */
+  .stat {
+    @apply rounded-2xl border border-line bg-card px-4 py-3.5 text-center shadow-glass;
+  }
+  .stat b {
+    @apply block bg-gradient-to-br from-brand-600 to-viol-500 bg-clip-text text-[25px] font-bold
+           tracking-wide text-transparent;
+  }
+  .stat span { @apply text-[12px] text-ink-muted; }
+
+  /* ---------- 房间列表 ---------- */
+  .room-item {
+    @apply grid cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-3 rounded-2xl border
+           border-transparent bg-surface px-3.5 py-3 transition
+           hover:translate-x-[3px] hover:border-line2 hover:bg-white hover:shadow-glass;
+  }
+
+  /* ---------- 玩家卡 ---------- */
+  .player {
+    @apply relative rounded-2xl border border-line bg-surface px-3.5 py-3 transition;
+  }
+  .player-active {
+    @apply border-brand-300 bg-brand-50;
+    box-shadow: 0 0 0 3px rgba(79, 95, 232, .1);
+  }
+  .player-winner { @apply border-amber-300 bg-amber-50; }
+
+  /* ---------- 棋谱 ---------- */
+  .mv {
+    @apply flex items-center gap-1.5 rounded-lg bg-surface px-2 py-1.5 font-mono
+           text-[12px] text-ink-soft;
+  }
+  .mv-last { @apply bg-brand-50 text-brand-600; }
+
+  /* ---------- 聊天 ---------- */
+  .chat-msg { @apply break-words text-[12.8px] leading-relaxed text-ink-soft; }
+  .chat-msg .who { @apply mr-1.5 font-semibold text-brand-600; }
+  .chat-msg-mine .who { @apply text-aqua-400; }
+  .chat-msg-sys { @apply py-0.5 text-center text-[12px] text-ink-faint; }
+  .chat-msg-sys::before { content: '· '; }
+
+  /* ---------- 提示条 ---------- */
+  .toast {
+    @apply max-w-[82vw] rounded-xl border border-line bg-white px-4 py-2.5 text-[13px] text-ink-soft;
+    box-shadow: 0 16px 40px -16px rgba(31, 45, 90, .35);
+    animation: toastIn .26s cubic-bezier(.2, .9, .3, 1.1);
+  }
+  .toast-err { @apply border-rose-200 bg-rose-50 text-rose-600; }
+  .toast-ok { @apply border-emerald-200 bg-emerald-50 text-emerald-600; }
+  .toast-out { animation: toastOut .22s ease forwards; }
+
+  /* ---------- 观战 / 历史 ---------- */
+  .spec-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface
+           px-2.5 py-1 text-[11.5px] text-ink-soft;
+  }
+  .hist-res { @apply grid h-5 w-5 shrink-0 place-items-center rounded-md text-[11px] font-bold; }
+  .hist-win { @apply bg-emerald-100 text-emerald-700; }
+  .hist-loss { @apply bg-rose-100 text-rose-600; }
+  .hist-draw { @apply bg-surface2 text-ink-muted; }
+
+  /* ---------- 胜率条 ---------- */
+  .wr-bar { @apply flex h-3 overflow-hidden rounded-full bg-surface2; }
+  .wr-bar > i { @apply block h-full transition-[width] duration-500 ease-out; }
+  .wr-bar > i.b { background: linear-gradient(90deg, #4f5fe8, #8f9cf5); }
+  .wr-bar > i.w { background: linear-gradient(90deg, #cbd5e8, #94a3c4); }
+
+  /* ---------- 加载圈 ---------- */
+  .spinner {
+    @apply mx-auto h-[34px] w-[34px] animate-spin rounded-full border-[3px] border-brand-100;
+    border-top-color: #4f5fe8;
+  }
+
+  /* 棋盘锁定（非我方回合） */
+  .locked { cursor: default; }
+
+  /* ---------- 背景光斑 ---------- */
+  .aurora-blob { @apply absolute rounded-full; filter: blur(80px); opacity: .55; }
+}
+
+/* ============================================================== 工具层 */
+@layer utilities {
+  .glass-blur {
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

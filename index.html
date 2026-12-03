@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fc">
+<title>五子棋 · 联机对战</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%234f5fe8'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%23fff'/%3E%3Ccircle cx='21' cy='21' r='5' fill='%23151b2e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/tailwind.css?v=4">
+</head>
+<body>
+
+<!-- ============================ 背景光斑 ============================ -->
+<div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+  <div class="absolute inset-0" style="background:
+      radial-gradient(880px 560px at 10% -10%, rgba(79,95,232,.14), transparent 62%),
+      radial-gradient(780px 540px at 94% 2%, rgba(124,77,255,.12), transparent 60%),
+      radial-gradient(720px 600px at 50% 106%, rgba(14,165,196,.10), transparent 62%)"></div>
+  <i class="aurora-blob left-[-8%] top-[-16%] h-[480px] w-[480px] animate-floaty bg-[#8f9cf5]"></i>
+  <i class="aurora-blob right-[-8%] top-[-8%] h-[420px] w-[420px] animate-floaty bg-[#c0a8ff]" style="animation-delay:-8s"></i>
+  <i class="aurora-blob bottom-[-20%] left-[40%] h-[400px] w-[400px] animate-floaty bg-[#8fe4ee]" style="animation-delay:-14s"></i>
+</div>
+
+<!-- ============================ 顶栏 ============================ -->
+<header class="glass-blur sticky top-0 z-40 flex items-center gap-4 border-b border-line bg-white/80 px-4 py-3 sm:px-7">
+  <a href="#" id="brandHome" class="flex shrink-0 items-center gap-3">
+    <span class="relative block h-8 w-8">
+      <i class="absolute left-0 top-0 block h-5 w-5 rounded-full bg-white shadow-[0_2px_8px_rgba(31,45,90,.28)] ring-1 ring-line2"></i>
+      <i class="absolute bottom-0 right-0 block h-5 w-5 rounded-full bg-ink"></i>
+    </span>
+    <span class="text-[15.5px] font-bold tracking-wide text-ink">
+      五子棋<span class="ml-2 hidden text-[11px] font-semibold tracking-[.18em] text-ink-faint sm:inline">联机对战</span>
+    </span>
+  </a>
+
+  <div id="topbarMid" class="hidden min-w-0 flex-1 items-center gap-2.5 md:flex"></div>
+
+  <div class="ml-auto flex shrink-0 items-center gap-3">
+    <span id="connMs" class="hidden text-[11px] tabular-nums text-ink-faint sm:inline"></span>
+    <div id="connDot" class="conn" title="连接正常"><i></i></div>
+    <button id="userChip" class="flex cursor-pointer items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-3.5 shadow-[0_2px_10px_-6px_rgba(31,45,90,.4)] transition hover:border-brand-300 hover:shadow-glow">
+      <span id="userAvatar" class="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-viol-500 text-[13px] font-bold text-white">?</span>
+      <span class="flex flex-col text-left leading-tight">
+        <b id="userName" class="max-w-[120px] truncate text-[13px] font-semibold text-ink">未登录</b>
+        <small id="userSub" class="max-w-[140px] truncate text-[11px] text-ink-faint">点击登录 / 注册</small>
+      </span>
+    </button>
+  </div>
+</header>
+
+<main class="relative z-10 mx-auto w-full max-w-[1520px] px-4 pb-16 pt-5 sm:px-7 sm:pt-8">
+
+  <!-- ==================================================== 大厅 ==================================================== -->
+  <section id="viewLobby">
+    <div class="mb-7 mt-2 text-center">
+      <h1 class="bg-gradient-to-br from-brand-600 via-viol-500 to-aqua-400 bg-clip-text text-[clamp(26px,4.4vw,42px)] font-bold leading-tight tracking-wide text-transparent">
+        落子无声，胜负自分
+      </h1>
+      <p class="mx-auto mt-3 max-w-[640px] text-[14.5px] text-ink-muted">
+        注册账号保存战绩，或直接以游客身份开局 · 一键生成邀请链接 · 全程可围观
+      </p>
+      <div class="mt-5 flex flex-wrap justify-center gap-2">
+        <span class="rounded-full border border-line bg-white px-3 py-1 text-[12px] text-ink-soft shadow-[0_2px_8px_-6px_rgba(31,45,90,.5)]"><i class="fa-solid fa-chart-line mr-1.5 text-aqua-400"></i>实时胜率</span>
+        <span class="rounded-full border border-line bg-white px-3 py-1 text-[12px] text-ink-soft shadow-[0_2px_8px_-6px_rgba(31,45,90,.5)]"><i class="fa-solid fa-robot mr-1.5 text-viol-500"></i>人机对战</span>
+        <span class="rounded-full border border-line bg-white px-3 py-1 text-[12px] text-ink-soft shadow-[0_2px_8px_-6px_rgba(31,45,90,.5)]"><i class="fa-solid fa-eye mr-1.5 text-brand-500"></i>观战模式</span>
+        <span class="rounded-full border border-line bg-white px-3 py-1 text-[12px] text-ink-soft shadow-[0_2px_8px_-6px_rgba(31,45,90,.5)]"><i class="fa-solid fa-trophy mr-1.5 text-gold-400"></i>Elo 积分</span>
+      </div>
+    </div>
+
+    <!-- 游戏选择 -->
+    <div id="gameTabs" class="mb-5 flex flex-wrap justify-center gap-2.5"></div>
+
+    <!-- 四个入口 -->
+    <div class="mb-6 grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(215px,1fr))]">
+      <button class="action-card" data-act="quick" style="--accent:#0ea5c4">
+        <i class="fa-solid fa-bolt mb-1 text-2xl text-aqua-400"></i>
+        <b class="text-base font-semibold text-ink">快速匹配</b>
+        <small class="text-[12.5px] text-ink-muted">找一间正在等人的房间，立刻开打</small>
+      </button>
+      <button class="action-card" data-act="ai" style="--accent:#7c4dff">
+        <i class="fa-solid fa-robot mb-1 text-2xl text-viol-500"></i>
+        <b class="text-base font-semibold text-ink">人机对战</b>
+        <small class="text-[12.5px] text-ink-muted">四档难度，从入门到大师</small>
+      </button>
+      <button class="action-card" data-act="create" style="--accent:#4f5fe8">
+        <i class="fa-solid fa-link mb-1 text-2xl text-brand-500"></i>
+        <b class="text-base font-semibold text-ink">创建房间</b>
+        <small class="text-[12.5px] text-ink-muted">生成链接，邀请好友来一局</small>
+      </button>
+      <button class="action-card" data-act="join" style="--accent:#d99413">
+        <i class="fa-solid fa-hashtag mb-1 text-2xl text-gold-400"></i>
+        <b class="text-base font-semibold text-ink">输入房号</b>
+        <small class="text-[12.5px] text-ink-muted">拿到 6 位房号，直接进入</small>
+      </button>
+    </div>
+
+    <!-- 统计 -->
+    <div class="mb-6 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(140px,1fr))]">
+      <div class="stat"><b id="stOnline">–</b><span>在线玩家</span></div>
+      <div class="stat"><b id="stPlaying">–</b><span>对局中</span></div>
+      <div class="stat"><b id="stWaiting">–</b><span>等待中</span></div>
+      <div class="stat"><b id="stToday">–</b><span>今日对局</span></div>
+    </div>
+
+    <!-- 房间 + 排行榜 -->
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
+      <section class="panel">
+        <div class="mb-3 flex items-center justify-between gap-2.5">
+          <h2 class="text-sm font-semibold tracking-wide text-ink"><i class="fa-solid fa-door-open mr-2 text-brand-500"></i>公开房间</h2>
+          <span class="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-emerald-600">
+            <i class="block h-[7px] w-[7px] animate-ringPulse rounded-full bg-emerald-500"></i>实时
+          </span>
+        </div>
+        <div id="roomList" class="flex max-h-[520px] flex-col gap-2.5 overflow-y-auto pr-1">
+          <div class="py-6 text-center text-[13px] text-ink-faint">加载中…</div>
+        </div>
+      </section>
+
+      <div class="grid gap-4">
+        <section class="panel">
+          <div class="mb-3 flex items-center justify-between gap-2.5">
+            <h2 class="text-sm font-semibold tracking-wide text-ink"><i class="fa-solid fa-ranking-star mr-2 text-gold-400"></i>排行榜</h2>
+            <button class="btn btn-xs btn-ghost" id="btnRefreshLb"><i class="fa-solid fa-rotate"></i>刷新</button>
+          </div>
+          <div id="lbList" class="flex max-h-[340px] flex-col gap-1.5 overflow-y-auto">
+            <div class="py-6 text-center text-[13px] text-ink-faint">暂无数据</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="mb-3 flex items-center justify-between gap-2.5">
+            <h2 class="text-sm font-semibold tracking-wide text-ink"><i class="fa-solid fa-id-card mr-2 text-aqua-400"></i>我的战绩</h2>
+          </div>
+          <div id="myPanel"><div class="py-6 text-center text-[13px] text-ink-faint">登录后可查看</div></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================== 对局 ==================================================== -->
+  <section id="viewRoom" hidden>
+    <div class="grid items-start gap-4 xl:grid-cols-[268px_minmax(0,1fr)_330px] lg:grid-cols-[minmax(0,1fr)_330px]">
+
+      <!-- 左：双方 -->
+      <aside class="flex flex-col gap-4 xl:col-auto lg:col-span-2 lg:flex-row xl:flex-col">
+        <section class="panel lg:flex-1">
+          <div class="mb-3 flex items-center justify-between gap-2.5">
+            <h2 class="text-sm font-semibold tracking-wide text-ink"><i class="fa-solid fa-users mr-2 text-brand-500"></i>对局双方</h2>
+            <span class="pill" id="roomStatusBadge">等待中</span>
+          </div>
+          <div id="playerCards" class="flex flex-col gap-2.5"></div>
+
+          <div class="mt-4 border-t border-dashed border-line2 pt-4">
+            <label class="text-[11.5px] text-ink-muted">房号</label>
+            <div class="my-2 flex items-center gap-2">
+              <code id="roomCodeText" class="flex-1 rounded-xl border border-line2 bg-surface py-2 pl-1 text-center font-mono text-[19px] font-bold tracking-[.28em] text-brand-600">------</code>
+              <button class="btn btn-xs" id="btnCopyCode"><i class="fa-regular fa-copy"></i>复制</button>
+            </div>
+            <button class="btn btn-xs w-full" id="btnCopyLink"><i class="fa-solid fa-share-nodes"></i>复制邀请链接</button>
+          </div>
+        </section>
+
+        <section class="panel lg:flex-1" id="specPanel">
+          <div class="mb-3 flex items-center justify-between gap-2.5">
+            <h2 class="text-sm font-semibold tracking-wide text-ink"><i class="fa-solid fa-eye mr-2 text-aqua-400"></i>观战席</h2>
+            <span class="pill" id="specCount">0</span>
+          </div>
+          <div id="specList" class="flex max-h-[150px] flex-wrap gap-1.5 overflow-y-auto">
+            <div class="py-2 text-center text-[13px] text-ink-faint">暂无观众</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- 中：棋盘 -->
+      <div class="flex flex-col gap-3 lg:col-span-2 xl:col-span-1 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+        <div class="flex items-center justify-between gap-2.5">
+          <div id="turnPill" class="turn-pill inline-flex items-center gap-2.5 rounded-full border border-line bg-white px-4 py-1.5 text-[13px] font-semibold text-ink shadow-glass">
+            <span class="dot block h-3 w-3 rounded-full border border-ink/25 bg-white"></span>
+            <span id="turnText">等待开始</span>
+          </div>
+          <div class="flex gap-2">
+            <span class="pill" id="moveBadge">第 0 手</span>
+            <span class="pill" id="roleBadge"></span>
+          </div>
+        </div>
+
+        <div id="boardBox" class="relative aspect-square w-full overflow-hidden rounded-[18px] shadow-board">
+          <!-- canvas 用 absolute 脱离布局流：它的固有尺寸（size×devicePixelRatio）
+               绝不能反过来影响父容器高度，否则高 DPR 屏幕上会出现「每次操作棋盘缩一点」 -->
+          <canvas id="board" class="absolute inset-0 block h-full w-full cursor-pointer"></canvas>
+
+          <div id="boardOverlay" class="absolute inset-0 grid animate-fadeIn place-items-center bg-[rgba(244,246,252,.72)] backdrop-blur-[7px]" hidden>
+            <div class="animate-pop rounded-[1.375rem] border border-line bg-white px-8 py-7 text-center shadow-pop">
+              <div class="text-2xl font-bold tracking-wider" id="ovTitle">黑方胜</div>
+              <div class="mt-2 text-[13px] text-ink-muted" id="ovNote">连成五子</div>
+              <div class="mt-5 flex justify-center gap-2.5">
+                <button class="btn btn-primary" id="ovAgain"><i class="fa-solid fa-rotate-right"></i>再来一局</button>
+                <button class="btn btn-ghost" id="ovClose">看看棋盘</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="waitingVeil" class="absolute inset-0 grid animate-fadeIn place-items-center bg-[rgba(244,246,252,.72)] backdrop-blur-[7px]">
+            <div class="animate-pop rounded-[1.375rem] border border-line bg-white px-8 py-7 text-center shadow-pop">
+              <div class="spinner"></div>
+              <b class="mt-3.5 block text-[15px] text-ink">等待对手加入…</b>
+              <small class="mt-1.5 block text-[12.5px] text-ink-muted">把邀请链接发出去，对方点开就能开局</small>
+              <button class="btn btn-xs mt-3.5" id="btnCopyLink2"><i class="fa-solid fa-share-nodes"></i>复制邀请链接</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div class="text-[12.5px] text-ink-muted" id="hintLine">点击棋盘落子</div>
+          <div class="turn-timer inline-flex items-center gap-2 text-[13px] tabular-nums text-ink-soft" id="turnTimer" hidden>
+            <i class="block h-[7px] w-[7px] rounded-full bg-gold-400"></i><span>--</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button class="btn" id="btnUndo"><i class="fa-solid fa-rotate-left"></i>悔棋</button>
+          <button class="btn" id="btnHint"><i class="fa-solid fa-lightbulb"></i>提示一手</button>
+          <button class="btn" id="btnPass" hidden><i class="fa-solid fa-forward"></i>弃一手</button>
+          <button class="btn" id="btnNum"><i class="fa-solid fa-list-ol"></i>显示手数</button>
+          <button class="btn" id="btnHeat"><i class="fa-solid fa-fire"></i>胜率热图</button>
+          <button class="btn btn-danger" id="btnResign"><i class="fa-solid fa-flag"></i>认输</button>
+          <button class="btn btn-primary" id="btnRestart" hidden><i class="fa-solid fa-rotate-right"></i>再来一局</button>
+          <button class="btn btn-ghost" id="btnLeave"><i class="fa-solid fa-right-from-bracket"></i>离开房间</button>
+        </div>
+      </div>
+
+      <!-- 右：胜率 / 棋谱 / 聊天
+           注意 xl:col-span-1 不能省：lg:col-span-2 会把 grid-column 的 start/end 都设成 span 2，
+           而 xl:col-start-3 只覆盖 start —— 少了 span-1 就会跨到第 4 列，
+           凭空撑出一个隐式列，右边内容一变就把中间的棋盘挤窄。 -->
+      <aside class="flex min-w-0 flex-col gap-4 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 lg:col-span-2">
+        <section class="panel">
+          <div class="mb-3 flex items-center justify-between gap-2.5">
+            <h2 class="text-sm font-semibold tracking-wide text-ink"><i class="fa-solid fa-chart-line mr-2 text-aqua-400"></i>实时胜率</h2>
+            <span class="pill">引擎评估</span>
+          </div>
+
+          <div class="mb-2.5 flex items-end justify-between">
+            <div class="flex flex-col items-center gap-1">
+              <span class="stone-b block h-4 w-4 rounded-full"></span>
+              <b class="text-[21px] font-bold tabular-nums tracking-wide text-brand-600" id="wrB">50.0%</b>
+              <small class="text-[11px] text-ink-faint">黑方</small>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <span class="stone-w block h-4 w-4 rounded-full"></span>
+              <b class="text-[21px] font-bold tabular-nums tracking-wide text-ink" id="wrW">50.0%</b>
+              <small class="text-[11px] text-ink-faint">白方</small>
+            </div>
+          </div>
+
+          <div class="wr-bar"><i class="b" id="barB" style="width:50%"></i><i class="w" id="barW" style="width:50%"></i></div>
+          <div class="mt-2.5 text-center text-[13.5px] font-semibold text-ink-soft" id="verdict">局势均衡</div>
+          <canvas id="chart" class="mt-2.5 block h-[74px] w-full"></canvas>
+          <div class="mt-2 flex flex-wrap gap-1.5" id="wrTags"></div>
+          <div class="mt-2.5 rounded-[10px] border border-brand-100 bg-brand-50 px-3 py-2 text-[12.5px] text-ink-soft" id="wrBest" hidden></div>
+          <div class="mt-2.5 text-center text-[11px] text-ink-faint">每一手后由本地引擎重新评估</div>
+        </section>
+
+        <section class="panel">
+          <div class="mb-3 flex items-center justify-between gap-2.5">
+            <h2 class="text-sm font-semibold tracking-wide text-ink"><i class="fa-solid fa-scroll mr-2 text-gold-400"></i>棋谱</h2>
+            <span class="pill" id="mvCount">0</span>
+          </div>
+          <div id="moves" class="grid max-h-[210px] gap-1.5 overflow-y-auto [grid-template-columns:repeat(auto-fill,minmax(96px,1fr))]">
+            <div class="py-6 text-center text-[13px] text-ink-faint">还没有落子</div>
+          </div>
+        </section>
+
+        <section class="panel flex flex-col">
+          <div class="mb-3 flex items-center justify-between gap-2.5">
+            <h2 class="text-sm font-semibold tracking-wide text-ink"><i class="fa-solid fa-comments mr-2 text-brand-500"></i>聊天</h2>
+          </div>
+          <div id="chatList" class="flex h-[210px] flex-col gap-2 overflow-y-auto pr-1"></div>
+          <div class="mt-3 flex gap-2">
+            <input id="chatInput" maxlength="120" autocomplete="off" placeholder="说点什么…（回车发送）"
+                   class="input flex-1 py-2.5 text-[13px]">
+            <button class="btn btn-primary btn-sm" id="btnSend"><i class="fa-solid fa-paper-plane"></i>发送</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- ============================ 弹窗 ============================ -->
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal-card" id="modalBox" role="dialog" aria-modal="true">
+    <button class="modal-x" id="modalClose" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="pointer-events-none fixed bottom-8 left-1/2 z-[120] flex -translate-x-1/2 flex-col items-center gap-2" id="toasts"></div>
+
+<script src="assets/engine.js?v=4"></script>
+<script src="assets/games/common.js?v=4"></script>
+<script src="assets/games/gomoku.js?v=4"></script>
+<script src="assets/games/go.js?v=4"></script>
+<script src="assets/games/chess.js?v=4"></script>
+<script src="assets/app.js?v=4"></script>
+</body>
+</html>
